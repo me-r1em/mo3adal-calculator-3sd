@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MO3ADAL Calculator · Semester 06</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 24px;
+        }
+
+        /* modern glassmorphic card */
+        .glass-card {
+            max-width: 880px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(2px);
+        }
+
+        .inner-pad {
+            padding: 32px 36px;
+        }
+
+        /* confirmation panel */
+        .confirm-panel {
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .warning-badge {
+            background: #fee2e2;
+            border-radius: 60px;
+            padding: 8px 24px;
+            display: inline-block;
+            margin-bottom: 28px;
+            font-weight: 600;
+            color: #991b1b;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        .main-question {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(120deg, #0f2b1d, #2c5a3e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin: 20px 0 16px;
+            line-height: 1.2;
+        }
+
+        .sub-message {
+            color: #334155;
+            font-size: 1rem;
+            margin-bottom: 28px;
+            border-top: 1px solid #e2e8f0;
+            display: inline-block;
+            padding-top: 12px;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            border: none;
+            font-size: 1.4rem;
+            font-weight: 700;
+            padding: 14px 40px;
+            border-radius: 60px;
+            color: white;
+            cursor: pointer;
+            transition: 0.1s linear;
+            font-family: inherit;
+            box-shadow: 0 8px 0 #991b1b;
+            width: auto;
+            min-width: 240px;
+            letter-spacing: 1px;
+        }
+
+        .btn-danger:active {
+            transform: translateY(3px);
+            box-shadow: 0 5px 0 #991b1b;
+        }
+
+        /* grades panel */
+        .grades-panel {
+            display: none;
+            animation: fadeSlideUp 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        .grades-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #0f2b1d;
+            border-left: 5px solid #dc2626;
+            padding-left: 18px;
+            margin-bottom: 12px;
+        }
+
+        .info-hint {
+            background: #f1f5f9;
+            border-radius: 32px;
+            padding: 10px 20px;
+            font-size: 0.85rem;
+            color: #1e293b;
+            margin: 15px 0 20px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            font-weight: 500;
+        }
+
+        .subject-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 28px;
+            margin-bottom: 18px;
+            padding: 16px 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+            transition: all 0.2s;
+        }
+
+        .subject-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 2px dotted #cbd5e1;
+        }
+
+        .subject-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #0c4a3b;
+        }
+
+        .coef-badge {
+            background: #e9f5ef;
+            color: #166534;
+            padding: 4px 14px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .grade-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            row-gap: 12px;
+        }
+
+        .input-unit {
+            background: #f8fafc;
+            border-radius: 60px;
+            padding: 6px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #cbd5e1;
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .input-unit label {
+            font-weight: 600;
+            color: #334155;
+            font-size: 0.9rem;
+        }
+
+        .input-unit input {
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+            width: 80px;
+            font-weight: 600;
+            outline: none;
+            padding: 8px 0;
+            font-family: monospace;
+            color: #0f172a;
+        }
+
+        .input-unit input:focus {
+            border-bottom: 2px solid #dc2626;
+        }
+
+        .btn-calc {
+            background: #059669;
+            border: none;
+            font-size: 1.3rem;
+            font-weight: 700;
+            padding: 15px;
+            border-radius: 60px;
+            color: white;
+            width: 100%;
+            margin: 28px 0 20px;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 6px 0 #065f46;
+            font-family: inherit;
+        }
+
+        .btn-calc:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #065f46;
+        }
+
+        .results-area {
+            background: #0f172a;
+            border-radius: 32px;
+            padding: 20px 24px;
+            margin-top: 12px;
+            color: #f1f5f9;
+        }
+
+        .subject-result-line {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #334155;
+            padding: 10px 0;
+            font-size: 0.95rem;
+        }
+
+        .final-mo3adal {
+            background: #f59e0b;
+            margin-top: 18px;
+            border-radius: 40px;
+            text-align: center;
+            padding: 16px;
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #2d1b0c;
+        }
+
+        .meme-container {
+            text-align: center;
+            margin-top: 20px;
+            padding: 12px;
+            background: #1e293b;
+            border-radius: 40px;
+            min-height: 150px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .meme-container img,
+        .meme-container video {
+            max-width: 100%;
+            max-height: 150px;
+            border-radius: 28px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            object-fit: contain;
+        }
+
+        /* video specific */
+        .meme-container video {
+            width: auto;
+            background: #00000022;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 28px;
+            color: #64748b;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .shaken {
+            animation: shake 0.2s ease-in-out 0s 2;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+            100% { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="glass-card">
+    <div class="inner-pad">
+        <div id="confirmationStage">
+            <div class="confirm-panel">
+                <div class="warning-badge">OFFICIAL SEMESTER 06 </div>
+                <div class="main-question" id="dynamicQuestion">are you sure u wanna calculate ur MO3ADAL?</div>
+                <div class="sub-message" id="subMsg"> Exam = 60% · TD/TP = 40% (both → 20% each)</div>
+                <div style="margin: 20px 0 10px;">
+                    <button class="btn-danger" id="yesButtonConfirm"> YES, CALCULATE 🗲</button>
+                </div>
+                <footer style="margin-top: 32px;">grades based on real coefficients</footer>
+            </div>
+        </div>
+
+        <div id="gradesEntryStage" class="grades-panel">
+            <div class="section-title">Enter your grades</div>
+            <div class="info-hint">
+                <span>Exam → 60%</span>
+                <span>TD or TP alone → 40%</span>
+                <span>TD + TP → 20% each</span>
+                <span>Cybersecurity → exam only</span>
+            </div>
+            <div id="dynamicSubjectsContainer"></div>
+            <button class="btn-calc" id="computeFinalBtn">✨ CALCULATE FINAL AVERAGE ✨</button>
+            <div id="resultsBlock" style="display: none;">
+                <div class="results-area" id="resultsDetailArea"></div>
+                <div class="meme-container" id="memeDisplayArea"></div>
+            </div>
+            <footer>sound effects + meme reaction · 5adra.mp3, Faah.mp3, Yipee.mp3 + passed.mp4 video </footer>
+        </div>
+    </div>
+</div>
+
+<script>
+    
+    const subjectsCatalog = [
+        { name: "Bases de données avancées", coef: 3, hasTD: true, hasTP: true },
+        { name: "Programmation Web Avancée", coef: 3, hasTD: false, hasTP: true },
+        { name: "Sécurité des données", coef: 3, hasTD: false, hasTP: true },
+        { name: "Analyse de données avancée", coef: 3, hasTD: true, hasTP: true },
+        { name: "Machine Learning 1", coef: 4, hasTD: false, hasTP: true },
+        { name: "Méthodes Numériques", coef: 3, hasTD: true, hasTP: true },
+        { name: "Cyber sécurité", coef: 1, hasTD: false, hasTP: false }      // exam only
+    ];
+
+   
+    function computeSubjectAvg(sub, exam, td, tp) {
+        if (sub.hasTD && sub.hasTP) {
+            return (exam * 0.6) + (td * 0.2) + (tp * 0.2);
+        } else if (sub.hasTP && !sub.hasTD) {
+            return (exam * 0.6) + (tp * 0.4);
+        } else if (sub.hasTD && !sub.hasTP) {
+            return (exam * 0.6) + (td * 0.4);
+        } else {
+            return exam; // exam only 100%
+        }
+    }
+
+     let audioAllowed = false;
+     const sound5adra = new Audio('5adra.mp3');
+    const soundFah = new Audio('Faah.mp3');
+    const soundYipee = new Audio('Yipee.mp3');
+    
+    // preload sounds
+    sound5adra.preload = 'auto';
+    soundFah.preload = 'auto';
+    soundYipee.preload = 'auto';
+
+    function playSoundEffect(type) {
+        if (!audioAllowed) return;
+        try {
+            if (type === '5adra') {
+                sound5adra.currentTime = 0;
+                sound5adra.play().catch(e => console.log("5adra play blocked", e));
+            } else if (type === 'fahhh') {
+                soundFah.currentTime = 0;
+                soundFah.play().catch(e => console.log("Faah error", e));
+            } else if (type === 'yeppyyy') {
+                soundYipee.currentTime = 0;
+                soundYipee.play().catch(e => console.log("Yipee error", e));
+            }
+        } catch(err) { console.warn(err); }
+    }
+
+    function showResultMeme(isPassing) {
+        const memeContainer = document.getElementById('memeDisplayArea');
+        memeContainer.innerHTML = '';
+        
+        if (isPassing) {
+            const video = document.createElement('video');
+            video.src = 'passed.mp4';
+            video.autoplay = true;
+            video.loop = false;   
+            video.muted = false;    
+            video.muted = true;
+            video.playsInline = true;
+            video.controls = false;
+            video.style.maxHeight = '150px';
+            video.style.borderRadius = '28px';
+            video.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
+            video.style.width = 'auto';
+            
+            video.load();
+            video.play().catch(e => console.log("video autoplay blocked, user interaction needed", e));
+            
+            const wrapper = document.createElement('div');
+            wrapper.style.display = 'flex';
+            wrapper.style.flexDirection = 'column';
+            wrapper.style.alignItems = 'center';
+            wrapper.style.gap = '8px';
+            wrapper.appendChild(video);
+            const caption = document.createElement('div');
+            caption.innerText = ' YEPPYYY CONGRATULATIONS! ';
+            caption.style.fontSize = '0.9rem';
+            caption.style.fontWeight = 'bold';
+            caption.style.color = '#facc15';
+            caption.style.background = '#2d2a1e';
+            caption.style.padding = '4px 16px';
+            caption.style.borderRadius = '40px';
+            wrapper.appendChild(caption);
+            memeContainer.appendChild(wrapper);
+        } else {
+            const img = document.createElement('img');
+            img.src = 'failed.jpg';
+            img.alt = 'FAHHH ';
+            img.style.maxHeight = '130px';
+            img.style.borderRadius = '24px';
+            img.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
+            img.style.objectFit = 'contain';
+            img.onerror = () => {
+                memeContainer.innerHTML = `<div style="background:#2d1b0c; border-radius:40px; padding:12px; color:#ffb3b3; text-align:center;"> FAHHHH! <br><span style="font-size:0.9rem;">sad trumpet noise</span></div>`;
+            };
+            memeContainer.appendChild(img);
+        }
+    }
+
+    function buildGradeInputs() {
+        const container = document.getElementById('dynamicSubjectsContainer');
+        container.innerHTML = '';
+        subjectsCatalog.forEach((sub, idx) => {
+            const card = document.createElement('div');
+            card.className = 'subject-card';
+            const tdHtml = sub.hasTD ? `<div class="input-unit"><label> TD /20</label><input type="number" step="any" id="td_${idx}" placeholder="0-20" value=""></div>` : '';
+            const tpHtml = sub.hasTP ? `<div class="input-unit"><label> TP /20</label><input type="number" step="any" id="tp_${idx}" placeholder="0-20" value=""></div>` : '';
+            card.innerHTML = `
+                <div class="subject-header">
+                    <span class="subject-name"> ${sub.name}</span>
+                    <span class="coef-badge">coefficient ${sub.coef}</span>
+                </div>
+                <div class="grade-row">
+                    <div class="input-unit"><label> EXAM /20</label><input type="number" step="any" id="exam_${idx}" placeholder="0-20" value=""></div>
+                    ${tdHtml}
+                    ${tpHtml}
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+ function computeAllGrades() {
+        let semesterWeighted = 0;
+        let totalCoeff = 0;
+        const subjectsResults = [];
+        let hasInvalid = false;
+
+        for (let i = 0; i < subjectsCatalog.length; i++) {
+            const sub = subjectsCatalog[i];
+            const examInput = document.getElementById(`exam_${i}`);
+            let examVal = examInput ? parseFloat(examInput.value) : NaN;
+
+            let tdVal = NaN, tpVal = NaN;
+            if (sub.hasTD) {
+                const tdElem = document.getElementById(`td_${i}`);
+                tdVal = tdElem ? parseFloat(tdElem.value) : NaN;
+            }
+            if (sub.hasTP) {
+                const tpElem = document.getElementById(`tp_${i}`);
+                tpVal = tpElem ? parseFloat(tpElem.value) : NaN;
+            }
+
+            // validation
+            if (isNaN(examVal) || examVal < 0 || examVal > 20) hasInvalid = true;
+            if (sub.hasTD && (isNaN(tdVal) || tdVal < 0 || tdVal > 20)) hasInvalid = true;
+            if (sub.hasTP && (isNaN(tpVal) || tpVal < 0 || tpVal > 20)) hasInvalid = true;
+            if (hasInvalid) break;
+
+            const avgSub = computeSubjectAvg(sub, examVal, isNaN(tdVal) ? 0 : tdVal, isNaN(tpVal) ? 0 : tpVal);
+            const clampedAvg = Math.min(20, Math.max(0, avgSub));
+            subjectsResults.push({ name: sub.name, coef: sub.coef, avg: clampedAvg });
+            semesterWeighted += clampedAvg * sub.coef;
+            totalCoeff += sub.coef;
+        }
+
+        if (hasInvalid || totalCoeff === 0) {
+            alert("❌ Please fill all grades with valid numbers between 0 and 20 for each field.");
+            return;
+        }
+
+        const finalSemesterAvg = semesterWeighted / totalCoeff;
+        let resultHtml = `<div style="font-weight:600; margin-bottom:12px;">📌 SUBJECT AVERAGES (after TD/TP weights):</div>`;
+        subjectsResults.forEach(res => {
+            resultHtml += `<div class="subject-result-line"><span>${res.name} (coef ${res.coef})</span> <span><strong>${res.avg.toFixed(2)}</strong> /20</span></div>`;
+        });
+        resultHtml += `<div class="final-mo3adal">🎓 FINAL SEMESTER AVERAGE : ${finalSemesterAvg.toFixed(3)} /20 🎓</div>`;
+        const resultsDetail = document.getElementById('resultsDetailArea');
+        resultsDetail.innerHTML = resultHtml;
+        const resultsBlockDiv = document.getElementById('resultsBlock');
+        resultsBlockDiv.style.display = 'block';
+
+         const isPass = finalSemesterAvg >= 10;
+        if (isPass) {
+            playSoundEffect('yeppyyy');
+        } else {
+            playSoundEffect('fahhh');
+        }
+        showResultMeme(isPass);
+
+        
+        resultsBlockDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+      let clickState = 0; // 0: first click, 1: second click armed
+    const confirmDiv = document.getElementById('confirmationStage');
+    const gradesDiv = document.getElementById('gradesEntryStage');
+    const yesMainBtn = document.getElementById('yesButtonConfirm');
+    const dynamicQuestionSpan = document.getElementById('dynamicQuestion');
+    const subMsgSpan = document.getElementById('subMsg');
+
+    yesMainBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (clickState === 0) {
+            dynamicQuestionSpan.innerText = 'ARE U SUREEE???';
+            subMsgSpan.innerText = 'LAST WARNING: NO TURNING BACK';
+            
+            yesMainBtn.classList.add('shaken');
+            setTimeout(() => yesMainBtn.classList.remove('shaken'), 400);
+            clickState = 1;
+            return;
+        }
+        
+        if (clickState === 1) {
+            audioAllowed = true;     
+            playSoundEffect('5adra'); 
+            
+            setTimeout(() => {
+                confirmDiv.style.display = 'none';
+                gradesDiv.classList.add('active');
+                
+                buildGradeInputs();
+                
+                
+                const computeBtn = document.getElementById('computeFinalBtn');
+                const newComputeBtn = computeBtn.cloneNode(true);
+                computeBtn.parentNode.replaceChild(newComputeBtn, computeBtn);
+                newComputeBtn.addEventListener('click', (ev) => {
+                    ev.preventDefault();
+                    computeAllGrades();
+                });
+            }, 260);
+            clickState = 2; 
+        }
+    });
+
+     console.log("ready · sounds: 5adra.mp3, Faah.mp3, Yipee.mp3 · success video: passed.mp4 · fail image: failed.jpg");
+</script>
+</body>
+</html>
